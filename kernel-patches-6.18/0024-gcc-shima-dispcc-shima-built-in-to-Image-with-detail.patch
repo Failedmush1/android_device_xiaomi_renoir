@@ -1,0 +1,136 @@
+From 556bd8952286e5cb697eb6999909fa220566eae5 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 14:33:35 +0000
+Subject: [PATCH 24/50] gcc-shima & dispcc-shima: built-in to Image with
+ detailed error logging
+
+---
+ arch/arm64/configs/vendor/renoir.config |  8 ++++----
+ drivers/clk/qcom/common.c               | 26 +++++++++++++++++++------
+ drivers/clk/qcom/gcc-shima.c            |  2 +-
+ 3 files changed, 25 insertions(+), 11 deletions(-)
+
+diff --git a/arch/arm64/configs/vendor/renoir.config b/arch/arm64/configs/vendor/renoir.config
+index f3bf2d91e641..11d9d0a3a220 100644
+--- a/arch/arm64/configs/vendor/renoir.config
++++ b/arch/arm64/configs/vendor/renoir.config
+@@ -73,7 +73,7 @@ CONFIG_I2C_MSM_GENI=m
+ # CONFIG_I3C is not set
+ CONFIG_INPUT_PM8941_PWRKEY=m
+ CONFIG_INPUT_QCOM_HV_HAPTICS=m
+-CONFIG_INTERCONNECT_CLK=m
++CONFIG_INTERCONNECT_CLK=y
+ CONFIG_INTERCONNECT=y
+ CONFIG_INTERCONNECT_QCOM=y
+ CONFIG_INTERCONNECT_QCOM_BCM_VOTER=y
+@@ -303,7 +303,7 @@ CONFIG_R8169=m
+ CONFIG_REALTEK_PHY=m
+ CONFIG_REBOOT_MODE=m
+ CONFIG_REGMAP_QTI_DEBUGFS=m
+-CONFIG_REGULATOR_DEBUG_CONTROL=m
++CONFIG_REGULATOR_DEBUG_CONTROL=y
+ CONFIG_REGULATOR_PROXY_CONSUMER=y
+ CONFIG_REGULATOR_QCOM_AMOLED=m
+ CONFIG_REGULATOR_QCOM_PM8008=m
+@@ -496,8 +496,8 @@ CONFIG_KFENCE_DEFERRABLE=y
+ 
+ # === renoir (SM7350 / shima) overrides ===
+ CONFIG_ARCH_SHIMA=y
+-CONFIG_SM_GCC_SHIMA=m
+-CONFIG_SM_DISPCC_SHIMA=m
++CONFIG_SM_GCC_SHIMA=y
++CONFIG_SM_DISPCC_SHIMA=y
+ CONFIG_SM_CAMCC_SHIMA=m
+ CONFIG_SM_GPUCC_SHIMA=m
+ CONFIG_SM_VIDEOCC_SHIMA=m
+diff --git a/drivers/clk/qcom/common.c b/drivers/clk/qcom/common.c
+index 5dc27d4a7f4a..7da1c27f6705 100644
+--- a/drivers/clk/qcom/common.c
++++ b/drivers/clk/qcom/common.c
+@@ -442,12 +442,16 @@ int qcom_cc_really_probe(struct device *dev,
+ 	reset->reset_map = desc->resets;
+ 
+ 	ret = clk_regulator_init(dev, desc);
+-	if (ret)
++	if (ret) {
++		dev_err(dev, "clk_regulator_init failed: %d\n", ret);
+ 		return ret;
++	}
+ 
+ 	ret = clk_vdd_proxy_vote(dev, desc);
+-	if (ret)
++	if (ret) {
++		dev_err(dev, "clk_vdd_proxy_vote failed: %d\n", ret);
+ 		goto deinit_clk_regulator;
++	}
+ 
+ 	if (desc->use_rpm) {
+ 		ret = devm_pm_runtime_enable(dev);
+@@ -475,8 +479,10 @@ int qcom_cc_really_probe(struct device *dev,
+ 		scd->scs = desc->gdscs;
+ 		scd->num = desc->num_gdscs;
+ 		ret = gdsc_register(scd, &reset->rcdev, regmap);
+-		if (ret)
++		if (ret) {
++			dev_err(dev, "gdsc_register failed: %d\n", ret);
+ 			goto put_rpm;
++		}
+ 		ret = devm_add_action_or_reset(dev, qcom_cc_gdsc_unregister,
+ 					       scd);
+ 		if (ret)
+@@ -496,8 +502,10 @@ int qcom_cc_really_probe(struct device *dev,
+ 			continue;
+ 
+ 		ret = devm_clk_hw_register(dev, clk_hws[i]);
+-		if (ret)
++		if (ret) {
++			dev_err(dev, "devm_clk_hw_register[%d] failed: %d\n", i, ret);
+ 			goto put_rpm;
++		}
+ 	}
+ 
+ 	for (i = 0; i < num_clks; i++) {
+@@ -505,8 +513,10 @@ int qcom_cc_really_probe(struct device *dev,
+ 			continue;
+ 
+ 		ret = devm_clk_register_regmap(dev, rclks[i]);
+-		if (ret)
++		if (ret) {
++			dev_err(dev, "devm_clk_register_regmap[%d] failed: %d\n", i, ret);
+ 			goto put_rpm;
++		}
+ 
+ 		clk_hw_populate_clock_opp_table(dev->of_node, &rclks[i]->hw);
+ 
+@@ -520,10 +530,14 @@ int qcom_cc_really_probe(struct device *dev,
+ 	}
+ 
+ 	ret = devm_of_clk_add_hw_provider(dev, qcom_cc_clk_hw_get, cc);
+-	if (ret)
++	if (ret) {
++		dev_err(dev, "devm_of_clk_add_hw_provider failed: %d\n", ret);
+ 		goto put_rpm;
++	}
+ 
+ 	ret = qcom_cc_icc_register(dev, desc);
++	if (ret)
++		dev_err(dev, "qcom_cc_icc_register failed: %d\n", ret);
+ 
+ put_rpm:
+ 	if (desc->use_rpm)
+diff --git a/drivers/clk/qcom/gcc-shima.c b/drivers/clk/qcom/gcc-shima.c
+index 88274aec1fe3..f11905071f1f 100644
+--- a/drivers/clk/qcom/gcc-shima.c
++++ b/drivers/clk/qcom/gcc-shima.c
+@@ -3385,7 +3385,7 @@ static int gcc_shima_probe(struct platform_device *pdev)
+ 
+ 	ret = qcom_cc_really_probe(&pdev->dev, &gcc_shima_desc, regmap);
+ 	if (ret) {
+-		dev_err(&pdev->dev, "Failed to register GCC clocks\n");
++		dev_err(&pdev->dev, "Failed to register GCC clocks: ret=%d\n", ret);
+ 		return ret;
+ 	}
+ 
+-- 
+2.43.0
+

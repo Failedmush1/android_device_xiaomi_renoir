@@ -1,0 +1,116 @@
+From 5c3c5752546f962b223305b642e5e7a4886405fe Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 22:05:24 +0000
+Subject: [PATCH 32/50] iommu, pinctrl & interconnect: apply 68aeb1e6 hardware
+ stability fixes
+
+---
+ drivers/interconnect/debugfs-client.c |  2 +-
+ drivers/iommu/arm/arm-smmu/arm-smmu.c |  7 +++----
+ drivers/iommu/io-pgtable-fast.c       |  5 ++++-
+ drivers/pinctrl/qcom/pinctrl-msm.c    | 14 ++++++++------
+ 4 files changed, 16 insertions(+), 12 deletions(-)
+
+diff --git a/drivers/interconnect/debugfs-client.c b/drivers/interconnect/debugfs-client.c
+index 345f8e61c378..e08c0644775a 100644
+--- a/drivers/interconnect/debugfs-client.c
++++ b/drivers/interconnect/debugfs-client.c
+@@ -13,7 +13,7 @@
+  * configuration option for this feature.
+  * People who want to use this will need to modify the source code directly.
+  */
+-#define INTERCONNECT_ALLOW_WRITE_DEBUGFS
++#undef INTERCONNECT_ALLOW_WRITE_DEBUGFS
+ 
+ #if defined(INTERCONNECT_ALLOW_WRITE_DEBUGFS) && defined(CONFIG_DEBUG_FS)
+ 
+diff --git a/drivers/iommu/arm/arm-smmu/arm-smmu.c b/drivers/iommu/arm/arm-smmu/arm-smmu.c
+index b25888d4967c..23dca2c26bcf 100644
+--- a/drivers/iommu/arm/arm-smmu/arm-smmu.c
++++ b/drivers/iommu/arm/arm-smmu/arm-smmu.c
+@@ -1723,14 +1723,13 @@ static int arm_smmu_init_domain_context(struct arm_smmu_domain *smmu_domain,
+ 		cfg->irptndx = ARM_SMMU_INVALID_IRPTNDX;
+ 	}
+ 
+-	mutex_unlock(&smmu_domain->init_mutex);
+-
+-	/* Publish page table ops for map/unmap */
++	/* Publish page table ops for map/unmap before releasing init_mutex */
+ 	smmu_domain->pgtbl_ops = pgtbl_ops;
++	mutex_unlock(&smmu_domain->init_mutex);
+ 	return 0;
+ 
+ out_free_io_pgtable:
+-	qcom_free_io_pgtable_ops(smmu_domain->pgtbl_ops);
++	qcom_free_io_pgtable_ops(pgtbl_ops);
+ out_clear_smmu:
+ 	__arm_smmu_free_bitmap(smmu->context_map, cfg->cbndx);
+ 	smmu_domain->smmu = NULL;
+diff --git a/drivers/iommu/io-pgtable-fast.c b/drivers/iommu/io-pgtable-fast.c
+index 5c31f4d36782..97f7ff9b269d 100644
+--- a/drivers/iommu/io-pgtable-fast.c
++++ b/drivers/iommu/io-pgtable-fast.c
+@@ -616,7 +616,10 @@ av8l_fast_alloc_pgtable(struct io_pgtable_cfg *cfg, void *cookie)
+ 
+ 	/* TCR */
+ 	if (cfg->coherent_walk) {
+-		tcr->sh = AV8L_FAST_TCR_SH_IS;
++		if (cfg->quirks & IO_PGTABLE_QUIRK_QCOM_OSH_FOR_IOMMU_CACHE)
++			tcr->sh = AV8L_FAST_TCR_SH_OS;
++		else
++			tcr->sh = AV8L_FAST_TCR_SH_IS;
+ 		if (cfg->quirks & IO_PGTABLE_QUIRK_QCOM_TCR_IRGN_NC)
+ 			tcr->irgn = AV8L_FAST_TCR_RGN_NC;
+ 		else
+diff --git a/drivers/pinctrl/qcom/pinctrl-msm.c b/drivers/pinctrl/qcom/pinctrl-msm.c
+index 806e3953253e..8dd0fc05cdbb 100644
+--- a/drivers/pinctrl/qcom/pinctrl-msm.c
++++ b/drivers/pinctrl/qcom/pinctrl-msm.c
+@@ -171,12 +171,14 @@ int msm_gpio_get_dir_conn_irq(int gpio_irq)
+ 	if (!irqd)
+ 		return -EINVAL;
+ 
+-	for (i = 0; i <= pctrl->n_dir_conns; i++) {
++	if (!pctrl->soc->dir_conn || !pctrl->n_dir_conns)
++		return -EINVAL;
++
++	for (i = 1; i <= pctrl->n_dir_conns; i++) {
+ 		dc = &pctrl->soc->dir_conn[i];
+ 		if (dc->gpio == irqd->hwirq)
+ 			return dc->irq;
+ 	}
+-
+ 	return -EINVAL;
+ }
+ EXPORT_SYMBOL_GPL(msm_gpio_get_dir_conn_irq);
+@@ -1137,10 +1139,10 @@ static void configure_tlmm_dc_polarity(struct irq_data *d,
+ 		 */
+ 		raw_spin_lock_irqsave(&pctrl->lock, flags);
+ 		g = &pctrl->soc->groups[d->hwirq];
+-		val = readl_relaxed(msm_pinctrl_data->regs[g->tile] +
++		val = readl_relaxed(pctrl->regs[g->tile] +
+ 						g->dir_conn_reg + (offset * 4));
+ 		val |= polarity << 8;
+-		writel_relaxed(val, msm_pinctrl_data->regs[g->tile] +
++		writel_relaxed(val, pctrl->regs[g->tile] +
+ 						g->dir_conn_reg + (offset * 4));
+ 		raw_spin_unlock_irqrestore(&pctrl->lock, flags);
+ 	}
+@@ -2100,12 +2102,12 @@ int msm_gpio_mpm_wake_set(unsigned int gpio, bool enable)
+ 	raw_spin_lock_irqsave(&msm_pinctrl_data->lock, flags);
+ 
+ 	intr_cfg = msm_readl_intr_cfg(msm_pinctrl_data, g);
+-	if (intr_cfg & BIT(g->intr_wakeup_present_bit)) {
++	if (g->intr_wakeup_present_bit &&
++	    (intr_cfg & BIT(g->intr_wakeup_present_bit))) {
+ 		if (enable)
+ 			intr_cfg |= BIT(g->intr_wakeup_enable_bit);
+ 		else
+ 			intr_cfg &= ~BIT(g->intr_wakeup_enable_bit);
+-
+ 		msm_writel_intr_cfg(intr_cfg, msm_pinctrl_data, g);
+ 
+ 		goto exit;
+-- 
+2.43.0
+

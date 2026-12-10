@@ -1,0 +1,26 @@
+From 46134156bdf1596fdf2c16580a82b859e14bdb56 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Tue, 8 Dec 2026 14:26:29 +0000
+Subject: [PATCH 49/50] display-drivers: sde_dbg: Remove dependency on
+ qcom_va_minidump
+
+---
+ vendor/modules/display-drivers/msm/sde_dbg.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/vendor/modules/display-drivers/msm/sde_dbg.c b/vendor/modules/display-drivers/msm/sde_dbg.c
+index c672f331e108..4f084a7ed313 100644
+--- a/vendor/modules/display-drivers/msm/sde_dbg.c
++++ b/vendor/modules/display-drivers/msm/sde_dbg.c
+@@ -493,7 +493,7 @@ static u32 _sde_dbg_get_reg_dump_size(void)
+ 	return size;
+ }
+ 
+-#if IS_ENABLED(CONFIG_QCOM_VA_MINIDUMP)
++#if 0
+ static void sde_dbg_add_dbg_buses_to_minidump_va(void)
+ {
+ 	static struct sde_dbg_base *dbg = &sde_dbg_base;
+-- 
+2.43.0
+

@@ -1,0 +1,53 @@
+From 3ecb59f22e52fd11b7e053ec1bc9a60f31286f1a Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 14:59:48 +0000
+Subject: [PATCH 28/50] ufs-qcom: do not defer on cpufreq; gdsc: do not abort
+ on proxy consumer error
+
+---
+ drivers/clk/qcom/gdsc-regulator.c |  6 ++----
+ drivers/ufs/host/ufs-qcom.c       | 10 ----------
+ 2 files changed, 2 insertions(+), 14 deletions(-)
+
+diff --git a/drivers/clk/qcom/gdsc-regulator.c b/drivers/clk/qcom/gdsc-regulator.c
+index c5625f52fe42..109fdeae5117 100644
+--- a/drivers/clk/qcom/gdsc-regulator.c
++++ b/drivers/clk/qcom/gdsc-regulator.c
+@@ -1158,11 +1158,9 @@ static int gdsc_probe(struct platform_device *pdev)
+ 	}
+ 
+ 	ret = devm_regulator_proxy_consumer_register(dev, dev->of_node);
+-	if (ret) {
+-		dev_err(dev, "failed to register proxy consumer, ret=%d\n",
++	if (ret)
++		dev_warn(dev, "failed to register proxy consumer, ret=%d\n",
+ 			ret);
+-		goto err;
+-	}
+ 
+ 	ret = devm_regulator_debug_register(dev, sc->rdev);
+ 	if (ret)
+diff --git a/drivers/ufs/host/ufs-qcom.c b/drivers/ufs/host/ufs-qcom.c
+index aa0ce8aafb45..4a98634ac874 100644
+--- a/drivers/ufs/host/ufs-qcom.c
++++ b/drivers/ufs/host/ufs-qcom.c
+@@ -6281,16 +6281,6 @@ static void ufs_qcom_register_hooks(void)
+ #if IS_ENABLED(CONFIG_ARM_QCOM_CPUFREQ_HW)
+ static int ufs_cpufreq_status(void)
+ {
+-	struct cpufreq_policy *policy;
+-
+-	policy = cpufreq_cpu_get(0);
+-	if (!policy) {
+-		pr_warn("cpufreq not probed yet, defer once\n");
+-		return -EPROBE_DEFER;
+-	}
+-
+-	cpufreq_cpu_put(policy);
+-
+ 	return 0;
+ }
+ #else
+-- 
+2.43.0
+

@@ -1,0 +1,104 @@
+From 9d8a09fe704e9d4acd3e093950b38c255e0a0449 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 15:12:54 +0000
+Subject: [PATCH 29/50] rpmh & clk-rpmh: add diagnostics and remove
+ power-domains constraint from apps_rsc
+
+---
+ arch/arm64/boot/dts/vendor/qcom/shima.dtsi |  2 +-
+ drivers/clk/qcom/clk-rpmh.c                | 10 +++++-----
+ drivers/soc/qcom/cmd-db.c                  |  2 +-
+ drivers/soc/qcom/rpmh-rsc.c                | 11 +++++++----
+ 4 files changed, 14 insertions(+), 11 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/vendor/qcom/shima.dtsi b/arch/arm64/boot/dts/vendor/qcom/shima.dtsi
+index c567e4913e67..4d96d0728574 100644
+--- a/arch/arm64/boot/dts/vendor/qcom/shima.dtsi
++++ b/arch/arm64/boot/dts/vendor/qcom/shima.dtsi
+@@ -1804,7 +1804,7 @@ apps_rsc: rsc@18200000 {
+ 			     <GIC_SPI 4 IRQ_TYPE_LEVEL_HIGH>,
+ 			     <GIC_SPI 5 IRQ_TYPE_LEVEL_HIGH>;
+ 		qcom,drv-count = <3>;
+-		power-domains = <&CLUSTER_PD>;
++		/* power-domains = <&CLUSTER_PD>; */
+ 
+ 		apps_rsc_drv2: drv@2 {
+ 			qcom,tcs-offset = <0xd00>;
+diff --git a/drivers/clk/qcom/clk-rpmh.c b/drivers/clk/qcom/clk-rpmh.c
+index 8351feb0ed42..9f743a5f7ab4 100644
+--- a/drivers/clk/qcom/clk-rpmh.c
++++ b/drivers/clk/qcom/clk-rpmh.c
+@@ -1101,11 +1101,12 @@ static int clk_rpmh_probe(struct platform_device *pdev)
+ 	const struct clk_rpmh_desc *desc;
+ 	int ret, i;
+ 
++	pr_info("clk_rpmh_probe: probing %s\n", pdev->name);
+ 	desc = of_device_get_match_data(&pdev->dev);
+-	if (!desc)
++	if (!desc) {
++		pr_err("clk_rpmh_probe: no match data for %s\n", pdev->name);
+ 		return -ENODEV;
+-
+-	hw_clks = desc->clks;
++	}
+ 
+ 	for (i = 0; i < desc->num_clks; i++) {
+ 		const char *name;
+@@ -1168,8 +1169,7 @@ static int clk_rpmh_probe(struct platform_device *pdev)
+ 		return ret;
+ 	}
+ 
+-	dev_dbg(&pdev->dev, "Registered RPMh clocks\n");
+-
++	pr_info("clk_rpmh_probe: successfully registered RPMh clocks for %s\n", pdev->name);
+ 	return 0;
+ }
+ 
+diff --git a/drivers/soc/qcom/cmd-db.c b/drivers/soc/qcom/cmd-db.c
+index ce6f603901b5..c085d0fec2bc 100644
+--- a/drivers/soc/qcom/cmd-db.c
++++ b/drivers/soc/qcom/cmd-db.c
+@@ -372,7 +372,7 @@ static int cmd_db_dev_probe(struct platform_device *pdev)
+ 	}
+ 
+ 	debugfs_create_file("cmd-db", 0400, NULL, NULL, &cmd_db_debugfs_ops);
+-
++	pr_info("Command DB initialized successfully at %pa size %pa\n", &rmem->base, &rmem->size);
+ 	if (cmd_db_is_standalone())
+ 		pr_info("Command DB is initialized in standalone mode\n");
+ 
+diff --git a/drivers/soc/qcom/rpmh-rsc.c b/drivers/soc/qcom/rpmh-rsc.c
+index 9812cab5a5c9..0af3adb2dee7 100644
+--- a/drivers/soc/qcom/rpmh-rsc.c
++++ b/drivers/soc/qcom/rpmh-rsc.c
+@@ -1739,11 +1739,13 @@ static int rpmh_rsc_probe(struct platform_device *pdev)
+ 	 * Even though RPMh doesn't directly use cmd-db, all of its children
+ 	 * do. To avoid adding this check to our children we'll do it now.
+ 	 */
++	pr_info("rpmh_rsc_probe: probing %s\n", pdev->name);
+ 	ret = cmd_db_ready();
+-	if (ret)
++	if (ret) {
++		pr_warn("rpmh_rsc_probe: cmd_db_ready returned %d\n", ret);
+ 		return dev_err_probe(&pdev->dev, ret,
+ 				     "Command DB not available\n");
+-
++	}
+ 	rpmh_standalone = cmd_db_is_standalone();
+ 	if (rpmh_standalone)
+ 		dev_info(&pdev->dev, "RPMH is running in standalone mode.\n");
+@@ -1901,8 +1903,9 @@ static int rpmh_rsc_probe(struct platform_device *pdev)
+ 	list_add_tail(&rsc_top->list, &rpmh_rsc_dev_list);
+ 	dev_set_drvdata(&pdev->dev, rsc_top);
+ 
+-	return devm_of_platform_populate(&pdev->dev);
+-}
++	ret = devm_of_platform_populate(&pdev->dev);
++	pr_info("rpmh_rsc_probe: populate %s returned %d\n", pdev->name, ret);
++	return ret;
+ 
+ static const struct dev_pm_ops rpmh_rsc_dev_pm_ops = {
+ 	.poweroff_noirq = rpmh_rsc_poweroff_noirq,
+-- 
+2.43.0
+

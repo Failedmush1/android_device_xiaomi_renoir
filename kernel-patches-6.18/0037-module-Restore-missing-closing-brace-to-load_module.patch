@@ -1,0 +1,24 @@
+From 9e548d19023beae5a8bf21267a3edf16c88cb00f Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Tue, 8 Dec 2026 09:48:46 +0000
+Subject: [PATCH 37/50] module: Restore missing closing brace to load_module
+
+---
+ kernel/module/main.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/kernel/module/main.c b/kernel/module/main.c
+index 67482cda57e5..2f62ad620fe0 100644
+--- a/kernel/module/main.c
++++ b/kernel/module/main.c
+@@ -3623,6 +3623,7 @@ static int load_module(struct load_info *info, const char __user *uargs,
+ 	if (err)
+ 		pr_err("[MODLOAD FAIL] %s: err=%ld\n", mod_name, err);
+ 	return err;
++}
+ 
+ SYSCALL_DEFINE3(init_module, void __user *, umod,
+ 		unsigned long, len, const char __user *, uargs)
+-- 
+2.43.0
+

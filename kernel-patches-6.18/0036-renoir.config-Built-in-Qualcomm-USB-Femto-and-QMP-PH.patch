@@ -1,0 +1,27 @@
+From 8bef9d6b141aa66ca7378a67f294009e62e18863 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Tue, 8 Dec 2026 08:08:27 +0000
+Subject: [PATCH 36/50] renoir.config: Built-in Qualcomm USB Femto and QMP PHY
+ drivers for DWC3
+
+---
+ arch/arm64/configs/vendor/renoir.config | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/arch/arm64/configs/vendor/renoir.config b/arch/arm64/configs/vendor/renoir.config
+index ceb7bc7bb399..c78293c63cbe 100644
+--- a/arch/arm64/configs/vendor/renoir.config
++++ b/arch/arm64/configs/vendor/renoir.config
+@@ -378,6 +378,9 @@ CONFIG_USB_LAN78XX=m
+ CONFIG_USB_MSM_SSPHY_QMP=m
+ CONFIG_USB_QCOM_EMU_PHY=m
+ CONFIG_USB_REDRIVER=m
++CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2=y
++CONFIG_PHY_QCOM_QMP_USB=y
++CONFIG_PHY_QCOM_QMP_COMBO=y
+ CONFIG_USB_ROLE_SWITCH=y
+ # CONFIG_VIDEO_QCOM_VENUS is not set
+ CONFIG_VIRT_DRIVERS=y
+-- 
+2.43.0
+

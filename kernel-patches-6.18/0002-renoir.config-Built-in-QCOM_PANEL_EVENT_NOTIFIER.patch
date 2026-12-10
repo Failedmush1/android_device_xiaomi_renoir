@@ -1,0 +1,27 @@
+From 8c59e3e70a099777c3eb23c32dc7dc8bca66a28c Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 01:54:20 +0000
+Subject: [PATCH 02/50] renoir.config: Built-in QCOM_PANEL_EVENT_NOTIFIER
+
+* Build panel_event_notifier into vmlinux so display/touch/thermal modules
+  can link panel_event_notifier_register without circular module dependencies.
+---
+ arch/arm64/configs/vendor/renoir.config | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm64/configs/vendor/renoir.config b/arch/arm64/configs/vendor/renoir.config
+index b181efb84cea..9943967ce71d 100644
+--- a/arch/arm64/configs/vendor/renoir.config
++++ b/arch/arm64/configs/vendor/renoir.config
+@@ -219,7 +219,7 @@ CONFIG_QCOM_MINIDUMP_PANIC_CPU_CONTEXT=y
+ CONFIG_QCOM_MINIDUMP_PANIC_DUMP=y
+ CONFIG_QCOM_MINIDUMP_PANIC_MEMORY_INFO=y
+ CONFIG_QCOM_NET_PHYLIB=m
+-CONFIG_QCOM_PANEL_EVENT_NOTIFIER=m
++CONFIG_QCOM_PANEL_EVENT_NOTIFIER=y
+ CONFIG_QCOM_PANIC_ON_PDR_NOTIF_TIMEOUT=y
+ CONFIG_QCOM_PCIE_PDC=m
+ CONFIG_QCOM_PDC=m
+-- 
+2.43.0
+

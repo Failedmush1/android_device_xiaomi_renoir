@@ -1,0 +1,28 @@
+From e1e9e9b3cd4688513d8a43a09e0b4662efccacd1 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 02:08:49 +0000
+Subject: [PATCH 04/50] camera-kernel: Add synx and camera includes to
+ ccflags-y
+
+* Ensure cam_sync.c and other submodules receive -I$(SYNX_ROOT)
+  so synx_api.h resolves properly during in-tree compilation.
+---
+ vendor/modules/camera-kernel/Kbuild | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/vendor/modules/camera-kernel/Kbuild b/vendor/modules/camera-kernel/Kbuild
+index 182246661aa8..8e713d73bc6d 100644
+--- a/vendor/modules/camera-kernel/Kbuild
++++ b/vendor/modules/camera-kernel/Kbuild
+@@ -18,7 +18,7 @@ CAMERA_KERNEL_ROOT ?= $(src)
+ 
+ SYNX_ROOT ?= $(CAMERA_KERNEL_ROOT)/../renoir/synx
+ cam_include_dirs := $(shell dirname `find $(CAMERA_KERNEL_ROOT)/drivers $(CAMERA_KERNEL_ROOT)/include -name '*.h'` | sort -u)
+-LINUXINCLUDE := -I$(SOC_INCLUDE) -I$(SYNX_ROOT) -I$(SYNX_ROOT)/include -I$(SYNX_ROOT)/include/uapi $(LINUXINCLUDE) -I$(CAMERA_KERNEL_ROOT)/include/uapi/camera -I$(CAMERA_KERNEL_ROOT)/include/uapi $(addprefix -I,$(cam_include_dirs)) -I$(CAMERA_KERNEL_ROOT)
++ccflags-y += -I$(SYNX_ROOT) -I$(SYNX_ROOT)/include -I$(SYNX_ROOT)/include/uapi -I$(CAMERA_KERNEL_ROOT)/include/uapi/camera -I$(CAMERA_KERNEL_ROOT)/include/uapi $(addprefix -I,$(cam_include_dirs)) -I$(CAMERA_KERNEL_ROOT)
+ 
+ camera-y := \
+ 	drivers/cam_req_mgr/cam_req_mgr_core.o \
+-- 
+2.43.0
+

@@ -1,0 +1,32 @@
+From 916c80b2daf78b66cd1bd04a36c0da6ea7457f81 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 14:26:07 +0000
+Subject: [PATCH 23/50] renoir.config: Built-in RPMH regulators and refgen
+
+---
+ arch/arm64/configs/vendor/renoir.config | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/arch/arm64/configs/vendor/renoir.config b/arch/arm64/configs/vendor/renoir.config
+index 930a954e20ea..f3bf2d91e641 100644
+--- a/arch/arm64/configs/vendor/renoir.config
++++ b/arch/arm64/configs/vendor/renoir.config
+@@ -307,11 +307,12 @@ CONFIG_REGULATOR_DEBUG_CONTROL=m
+ CONFIG_REGULATOR_PROXY_CONSUMER=y
+ CONFIG_REGULATOR_QCOM_AMOLED=m
+ CONFIG_REGULATOR_QCOM_PM8008=m
++CONFIG_REGULATOR_QCOM_RPMH=y
+ CONFIG_REGULATOR_QPNP_LCDB=m
+ CONFIG_REGULATOR_QTI_FIXED_VOLTAGE=m
+-CONFIG_REGULATOR_REFGEN=m
+-CONFIG_REGULATOR_RPMH=m
+-CONFIG_REGULATOR_STUB=m
++CONFIG_REGULATOR_REFGEN=y
++CONFIG_REGULATOR_RPMH=y
++CONFIG_REGULATOR_STUB=y
+ CONFIG_RELAY=y
+ CONFIG_RPMSG_QCOM_GLINK=m
+ # CONFIG_RPMSG_QCOM_GLINK_DEBUG is not set
+-- 
+2.43.0
+

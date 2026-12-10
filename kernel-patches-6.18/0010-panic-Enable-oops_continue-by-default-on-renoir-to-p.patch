@@ -1,0 +1,37 @@
+From 81c0d314cd282fe604e4ed456e03d81a43788488 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 07:56:17 +0000
+Subject: [PATCH 10/50] panic: Enable oops_continue by default on renoir to
+ prevent early-boot hard reset
+
+---
+ kernel/panic.c | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/kernel/panic.c b/kernel/panic.c
+index 485839a566b9..1f5dd8de00bb 100644
+--- a/kernel/panic.c
++++ b/kernel/panic.c
+@@ -53,14 +53,14 @@ static unsigned int __read_mostly sysctl_oops_all_cpu_backtrace;
+ #define sysctl_oops_all_cpu_backtrace 0
+ #endif /* CONFIG_SMP */
+ 
+-int panic_on_oops = IS_ENABLED(CONFIG_PANIC_ON_OOPS);
++int panic_on_oops = 0;
+ 
+ /*
+- * renoir bring-up: with renoir.oops_continue on the command line an oops
+- * only kills the task that hit it, whatever userspace writes to
+- * kernel.panic_on_oops, so a logger can still save the whole report.
++ * renoir bring-up: an oops only kills the task that hit it, whatever userspace
++ * writes to kernel.panic_on_oops. Android's init.rc turns it on, and a panic is
++ * a hard reset, so we keep running through oopses by default.
+  */
+-static bool oops_continue;
++static bool oops_continue = true;
+ 
+ static int __init oops_continue_setup(char *s)
+ {
+-- 
+2.43.0
+

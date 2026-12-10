@@ -1,0 +1,35 @@
+From 3a3957cc1d38a46e5d38ca5209aa922f1377f039 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 13:43:37 +0000
+Subject: [PATCH 20/50] renoir.config: Built-in QCOM_COMMAND_DB and QCOM_RPMH
+ for clk-rpmh
+
+---
+ arch/arm64/configs/vendor/renoir.config | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/configs/vendor/renoir.config b/arch/arm64/configs/vendor/renoir.config
+index 8e9ee51056e9..b42e022248d7 100644
+--- a/arch/arm64/configs/vendor/renoir.config
++++ b/arch/arm64/configs/vendor/renoir.config
+@@ -149,7 +149,7 @@ CONFIG_QCOM_BAM_DMA=m
+ CONFIG_QCOM_BWMON=m
+ CONFIG_QCOM_CDSP_RM=m
+ CONFIG_QCOM_CLK_RPMH=m
+-CONFIG_QCOM_COMMAND_DB=m
++CONFIG_QCOM_COMMAND_DB=y
+ CONFIG_QCOM_CPUCP=m
+ CONFIG_QCOM_CPU_VENDOR_HOOKS=m
+ CONFIG_QCOM_CRM_V2=m
+@@ -223,7 +223,7 @@ CONFIG_QCOM_Q6V5_PAS=m
+ CONFIG_QCOM_QFPROM_SYS=m
+ CONFIG_QCOM_QMI_HELPERS=m
+ CONFIG_QCOM_RAMDUMP=m
+-CONFIG_QCOM_RPMH=m
++CONFIG_QCOM_RPMH=y
+ CONFIG_QCOM_RPROC_COMMON=m
+ CONFIG_QCOM_RUN_QUEUE_STATS=m
+ CONFIG_QCOM_SCM=m
+-- 
+2.43.0
+

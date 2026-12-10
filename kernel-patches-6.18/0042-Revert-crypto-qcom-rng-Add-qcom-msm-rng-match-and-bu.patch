@@ -1,0 +1,39 @@
+From b10e2820903e589b4176a407340bca3f200dbe10 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Tue, 8 Dec 2026 10:27:59 +0000
+Subject: [PATCH 42/50] Revert "crypto: qcom-rng: Add qcom,msm-rng match and
+ build-in CONFIG_CRYPTO_DEV_QCOM_RNG=y"
+
+This reverts commit a793d6cd29025a107ccc0063bfc6d69b19d8cd65.
+---
+ arch/arm64/configs/vendor/renoir.config | 1 -
+ drivers/crypto/qcom-rng.c               | 1 -
+ 2 files changed, 2 deletions(-)
+
+diff --git a/arch/arm64/configs/vendor/renoir.config b/arch/arm64/configs/vendor/renoir.config
+index 3f2e433b7587..35d8ba8fc15a 100644
+--- a/arch/arm64/configs/vendor/renoir.config
++++ b/arch/arm64/configs/vendor/renoir.config
+@@ -381,7 +381,6 @@ CONFIG_USB_REDRIVER=m
+ CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2=y
+ CONFIG_PHY_QCOM_QMP_USB=y
+ CONFIG_PHY_QCOM_QMP_COMBO=y
+-CONFIG_CRYPTO_DEV_QCOM_RNG=y
+ CONFIG_USB_ROLE_SWITCH=y
+ CONFIG_HW_RANDOM_ARM_SMCCC_TRNG=y
+ # CONFIG_VIDEO_QCOM_VENUS is not set
+diff --git a/drivers/crypto/qcom-rng.c b/drivers/crypto/qcom-rng.c
+index 268bfa51dc28..233aa226d994 100644
+--- a/drivers/crypto/qcom-rng.c
++++ b/drivers/crypto/qcom-rng.c
+@@ -151,7 +151,6 @@ static const struct of_device_id __maybe_unused qcom_rng_of_match[] = {
+ 	{ .compatible = "qcom,prng", .data = &qcom_prng_match_data },
+ 	{ .compatible = "qcom,prng-ee", .data = &qcom_prng_ee_match_data },
+ 	{ .compatible = "qcom,trng", .data = &qcom_trng_match_data },
+-	{ .compatible = "qcom,msm-rng", .data = &qcom_trng_match_data },
+ 	{}
+ };
+ MODULE_DEVICE_TABLE(of, qcom_rng_of_match);
+-- 
+2.43.0
+

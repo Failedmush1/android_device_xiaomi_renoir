@@ -1,0 +1,35 @@
+From 600f33f7b483090895bd525fffc44369ee645513 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Tue, 8 Dec 2026 06:19:09 +0000
+Subject: [PATCH 34/50] renoir.config: Align USB_DWC3_MSM and USB_MSM_SSPHY_QMP
+ with Suvkernel (=m)
+
+---
+ arch/arm64/configs/vendor/renoir.config | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/configs/vendor/renoir.config b/arch/arm64/configs/vendor/renoir.config
+index cc53d2192344..f8bf9f72d8cd 100644
+--- a/arch/arm64/configs/vendor/renoir.config
++++ b/arch/arm64/configs/vendor/renoir.config
+@@ -366,7 +366,7 @@ CONFIG_USB_CONFIGFS_F_CDEV=m
+ CONFIG_USB_CONFIGFS_F_GSI=m
+ CONFIG_USB_CONFIGFS_F_QDSS=m
+ CONFIG_USB_DUMMY_HCD=m
+-CONFIG_USB_DWC3_MSM=y
++CONFIG_USB_DWC3_MSM=m
+ CONFIG_USB_EHSET_TEST_FIXTURE=m
+ CONFIG_USB_F_CCID=m
+ CONFIG_USB_F_CDEV=m
+@@ -375,7 +375,7 @@ CONFIG_USB_F_GSI=m
+ CONFIG_USB_F_QDSS=m
+ CONFIG_USB_G_WEBCAM=m
+ CONFIG_USB_LAN78XX=m
+-CONFIG_USB_MSM_SSPHY_QMP=y
++CONFIG_USB_MSM_SSPHY_QMP=m
+ CONFIG_USB_QCOM_EMU_PHY=m
+ CONFIG_USB_REDRIVER=m
+ # CONFIG_VIDEO_QCOM_VENUS is not set
+-- 
+2.43.0
+

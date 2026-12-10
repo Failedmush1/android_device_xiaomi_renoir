@@ -1,0 +1,59 @@
+From d41217a8a8c8d39fdf80d416dcf86d4837e28a83 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 14:53:27 +0000
+Subject: [PATCH 27/50] clk: qcom: allow probing without blocking on deferred
+ regulator initialization
+
+---
+ drivers/clk/qcom/common.c    | 21 +++++++++++++--------
+ drivers/clk/qcom/vdd-class.c |  2 ++
+ 2 files changed, 15 insertions(+), 8 deletions(-)
+
+diff --git a/drivers/clk/qcom/common.c b/drivers/clk/qcom/common.c
+index 7da1c27f6705..1dfde7d926e7 100644
+--- a/drivers/clk/qcom/common.c
++++ b/drivers/clk/qcom/common.c
+@@ -443,14 +443,19 @@ int qcom_cc_really_probe(struct device *dev,
+ 
+ 	ret = clk_regulator_init(dev, desc);
+ 	if (ret) {
+-		dev_err(dev, "clk_regulator_init failed: %d\n", ret);
+-		return ret;
+-	}
+-
+-	ret = clk_vdd_proxy_vote(dev, desc);
+-	if (ret) {
+-		dev_err(dev, "clk_vdd_proxy_vote failed: %d\n", ret);
+-		goto deinit_clk_regulator;
++		if (ret == -EPROBE_DEFER) {
++			dev_warn(dev, "clk_regulator_init deferred (%d), proceeding without regulator scaling\n", ret);
++			ret = 0;
++		} else {
++			dev_err(dev, "clk_regulator_init failed: %d\n", ret);
++			return ret;
++		}
++	} else {
++		ret = clk_vdd_proxy_vote(dev, desc);
++		if (ret) {
++			dev_err(dev, "clk_vdd_proxy_vote failed: %d\n", ret);
++			goto deinit_clk_regulator;
++		}
+ 	}
+ 
+ 	if (desc->use_rpm) {
+diff --git a/drivers/clk/qcom/vdd-class.c b/drivers/clk/qcom/vdd-class.c
+index 0fdb322d6db5..1940083f5ae3 100644
+--- a/drivers/clk/qcom/vdd-class.c
++++ b/drivers/clk/qcom/vdd-class.c
+@@ -36,6 +36,8 @@ static int clk_aggregate_vdd(struct clk_vdd_class *vdd_class)
+ 	new_base = level * n_reg;
+ 
+ 	for (i = 0; i < vdd_class->num_regulators; i++) {
++		if (!r || !r[i])
++			continue;
+ 		pr_debug("Set voltage level %d\n", uv[new_base + i]);
+ 		ret = regulator_set_voltage(r[i], uv[new_base + i], INT_MAX);
+ 		if (ret)
+-- 
+2.43.0
+

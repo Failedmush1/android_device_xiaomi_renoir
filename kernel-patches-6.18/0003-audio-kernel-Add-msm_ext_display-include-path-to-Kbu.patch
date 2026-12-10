@@ -1,0 +1,28 @@
+From b3e86c8d056f0f3e605fd4fc16830987404e6c85 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 02:06:47 +0000
+Subject: [PATCH 03/50] audio-kernel: Add msm_ext_display include path to
+ Kbuild
+
+* Fix 'msm_ext_display.h' file not found when compiling msm_hdmi_codec_rx.o
+---
+ vendor/modules/audio-kernel/Kbuild | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/vendor/modules/audio-kernel/Kbuild b/vendor/modules/audio-kernel/Kbuild
+index d23aefee36e3..f3ce21936f4e 100644
+--- a/vendor/modules/audio-kernel/Kbuild
++++ b/vendor/modules/audio-kernel/Kbuild
+@@ -2,7 +2,8 @@
+ AUDIO_ROOT := $(src)
+ ccflags-y += -I$(AUDIO_ROOT)/include -I$(AUDIO_ROOT)/include/uapi -I$(AUDIO_ROOT)/include/uapi/audio \
+ 	-I$(AUDIO_ROOT)/config -I$(AUDIO_ROOT)/asoc -I$(AUDIO_ROOT)/asoc/codecs -I$(AUDIO_ROOT)/dsp \
+-	-I$(AUDIO_ROOT)/ipc -I$(AUDIO_ROOT)/soc -I$(AUDIO_ROOT)/dsp/codecs
++	-I$(AUDIO_ROOT)/ipc -I$(AUDIO_ROOT)/soc -I$(AUDIO_ROOT)/dsp/codecs \
++	-I$(srctree)/vendor/modules/mm-drivers/msm_ext_display/include
+ ccflags-y += -DCONFIG_DIGITAL_CDC_RSC_MGR=1
+ ccflags-y += -DCONFIG_ELUS_PROXIMITY=1
+ ccflags-y += -DCONFIG_MSM_ADSP_LOADER=1
+-- 
+2.43.0
+

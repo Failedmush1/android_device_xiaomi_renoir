@@ -1,0 +1,47 @@
+From 76cb881617d1e74c09b0ede03e5ce3fd0a9d8ed6 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 01:52:42 +0000
+Subject: [PATCH 01/50] build: Fix renoir module Kbuild targets
+
+* Add -I$(srctree)/include/linux/soc/qcom and xiaomitouch header path to focaltech Kbuild
+* Drop redundant out-of-tree irspi and touch stubs already built by in-tree drivers
+* Keep ioncompat module in renoir/ Kbuild
+---
+ vendor/modules/renoir/Kbuild           | 2 --
+ vendor/modules/renoir/focaltech/Kbuild | 1 +
+ 2 files changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/vendor/modules/renoir/Kbuild b/vendor/modules/renoir/Kbuild
+index 466ca4a5e863..0cfe014f168b 100644
+--- a/vendor/modules/renoir/Kbuild
++++ b/vendor/modules/renoir/Kbuild
+@@ -7,14 +7,12 @@ obj-y += cvp/
+ obj-y += fingerprint/
+ obj-y += focaltech/
+ obj-y += ioncompat/
+-obj-y += irspi/
+ obj-y += logcap/
+ obj-y += mithermal/
+ obj-y += subsys_compat/
+ obj-y += synx/
+ obj-y += testguard/
+ obj-y += tfa98xx/
+-obj-y += touch/
+ obj-y += usbrole/
+ obj-y += video/
+ obj-y += xiaomitouch/
+diff --git a/vendor/modules/renoir/focaltech/Kbuild b/vendor/modules/renoir/focaltech/Kbuild
+index b98a20e75ed3..acc54246f7b4 100644
+--- a/vendor/modules/renoir/focaltech/Kbuild
++++ b/vendor/modules/renoir/focaltech/Kbuild
+@@ -2,6 +2,7 @@
+ # ported to 6.12. build-focaltech.sh copies in xiaomi_touch.h and the
+ # panel_event_notifier.h it builds against. Without the host test files,
+ # as the 5.4 build had them (CONFIG_TOUCHSCREEN_FOCALTECH_TEST=n).
++ccflags-y += -I$(srctree)/include/linux/soc/qcom -I$(src)/../xiaomitouch
+ obj-m += focaltech_touch.o
+ focaltech_touch-objs := focaltech_core.o focaltech_ex_fun.o focaltech_ex_mode.o \
+ 	focaltech_gesture.o focaltech_esdcheck.o focaltech_point_report_check.o \
+-- 
+2.43.0
+

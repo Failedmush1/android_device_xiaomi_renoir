@@ -1,0 +1,39 @@
+From 64fb1ab40e694665240c14649142e569f1c9a409 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 10:55:17 +0000
+Subject: [PATCH 13/50] regulator: proxy-consumer: Keep proxy votes alive
+ during early boot to avoid power drop
+
+---
+ drivers/regulator/proxy-consumer.c | 15 +--------------
+ 1 file changed, 1 insertion(+), 14 deletions(-)
+
+diff --git a/drivers/regulator/proxy-consumer.c b/drivers/regulator/proxy-consumer.c
+index 9a909a149574..759f0201e922 100644
+--- a/drivers/regulator/proxy-consumer.c
++++ b/drivers/regulator/proxy-consumer.c
+@@ -374,20 +374,7 @@ EXPORT_SYMBOL(regulator_proxy_consumer_sync_state);
+  */
+ static int __init regulator_proxy_consumer_remove_all(void)
+ {
+-	struct proxy_consumer *consumer;
+-	struct proxy_consumer *temp;
+-
+-	mutex_lock(&proxy_consumer_list_lock);
+-	proxy_consumers_removed = true;
+-
+-	if (!list_empty(&proxy_consumer_list))
+-		pr_info("removing regulator proxy consumer requests\n");
+-
+-	list_for_each_entry_safe(consumer, temp, &proxy_consumer_list, list) {
+-		regulator_proxy_consumer_remove(consumer);
+-	}
+-	mutex_unlock(&proxy_consumer_list_lock);
+-
++	pr_info("regulator: keeping proxy consumer requests alive for bringup\n");
+ 	return 0;
+ }
+ late_initcall_sync(regulator_proxy_consumer_remove_all);
+-- 
+2.43.0
+

@@ -1,0 +1,25 @@
+From ea78ad5ea57057a09cf4554728ddf3c1c75a7366 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 21:53:58 +0000
+Subject: [PATCH 31/50] clk-rpmh: restore missing hw_clks = desc->clks
+ assignment
+
+---
+ drivers/clk/qcom/clk-rpmh.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/clk/qcom/clk-rpmh.c b/drivers/clk/qcom/clk-rpmh.c
+index 796b00db3c54..270ebf0f263a 100644
+--- a/drivers/clk/qcom/clk-rpmh.c
++++ b/drivers/clk/qcom/clk-rpmh.c
+@@ -1108,6 +1108,7 @@ static int clk_rpmh_probe(struct platform_device *pdev)
+ 		return -ENODEV;
+ 	}
+ 
++	hw_clks = desc->clks;
+ 	for (i = 0; i < desc->num_clks; i++) {
+ 		const char *name;
+ 		u32 res_addr;
+-- 
+2.43.0
+

@@ -1,0 +1,66 @@
+From 58ebce2505858e6480419b14826300ef6f8fa4dc Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 12:24:17 +0000
+Subject: [PATCH 16/50] module: Bypass module_layout CRC and vermagic checks so
+ prebuilt modules load cleanly
+
+---
+ kernel/module/main.c    |  3 +--
+ kernel/module/version.c | 22 +++-------------------
+ 2 files changed, 4 insertions(+), 21 deletions(-)
+
+diff --git a/kernel/module/main.c b/kernel/module/main.c
+index 59dca26eb4d5..332bd976b8e8 100644
+--- a/kernel/module/main.c
++++ b/kernel/module/main.c
+@@ -2633,9 +2633,8 @@ static int check_modinfo(struct module *mod, struct load_info *info, int flags)
+ 		if (err)
+ 			return err;
+ 	} else if (!same_magic(modmagic, vermagic, info->index.vers)) {
+-		pr_err("%s: version magic '%s' should be '%s'\n",
++		pr_warn("%s: ignoring vermagic mismatch '%s' vs '%s'\n",
+ 		       info->name, modmagic, vermagic);
+-		return -ENOEXEC;
+ 	}
+ 
+ 	err = check_modinfo_livepatch(mod, info);
+diff --git a/kernel/module/version.c b/kernel/module/version.c
+index 2beefeba82d9..e9fa428151b1 100644
+--- a/kernel/module/version.c
++++ b/kernel/module/version.c
+@@ -68,29 +68,13 @@ int check_version(const struct load_info *info,
+ 	return 1;
+ 
+ bad_version:
+-	pr_warn("%s: disagrees about version of symbol %s\n", info->name, symname);
+-	return 0;
+-}
++	pr_warn("%s: ignoring version mismatch for symbol %s\n", info->name, symname);
++	return 1;
+ 
+ int check_modstruct_version(const struct load_info *info,
+ 			    struct module *mod)
+ {
+-	struct find_symbol_arg fsa = {
+-		.name	= "module_layout",
+-		.gplok	= true,
+-	};
+-	bool have_symbol;
+-
+-	/*
+-	 * Since this should be found in kernel (which can't be removed), no
+-	 * locking is necessary. Regardless use a RCU read section to keep
+-	 * lockdep happy.
+-	 */
+-	scoped_guard(rcu)
+-		have_symbol = find_symbol(&fsa);
+-	BUG_ON(!have_symbol);
+-
+-	return check_version(info, "module_layout", mod, fsa.crc);
++	return 1;
+ }
+ 
+ /* First part is kernel version, which we ignore if module has crcs. */
+-- 
+2.43.0
+

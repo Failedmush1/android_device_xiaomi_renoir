@@ -1,0 +1,36 @@
+From df96b6b49cbb3c951d7b052c98f0770426eec3cd Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 02:11:51 +0000
+Subject: [PATCH 05/50] build: Disable non-shipped securemsm unit tests and
+ finalize 6.18 in-tree config
+
+---
+ arch/arm64/configs/vendor/renoir.config | 1 +
+ vendor/modules/securemsm-kernel/Kbuild  | 2 +-
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/configs/vendor/renoir.config b/arch/arm64/configs/vendor/renoir.config
+index 9943967ce71d..f0f93a5a3463 100644
+--- a/arch/arm64/configs/vendor/renoir.config
++++ b/arch/arm64/configs/vendor/renoir.config
+@@ -523,3 +523,4 @@ CONFIG_MMC_SDHCI_MSM=m
+ 
+ # CONFIG_DEBUG_INFO_BTF is not set
+ # CONFIG_RUST is not set
++CONFIG_DISABLE_TEST_MODULES=y
+diff --git a/vendor/modules/securemsm-kernel/Kbuild b/vendor/modules/securemsm-kernel/Kbuild
+index 58fc140b9935..d984be68b9a9 100644
+--- a/vendor/modules/securemsm-kernel/Kbuild
++++ b/vendor/modules/securemsm-kernel/Kbuild
+@@ -101,7 +101,7 @@ endif
+ 
+ 
+ # Enable test modules only for LA builds
+-ifneq ($(CONFIG_DISABLE_TEST_MODULES), y)
++ifeq ($(CONFIG_SECUREMSM_TESTS), y)
+ 
+     obj-$(CONFIG_QCOM_SI_CORE_TEST) += si_core_test.o
+     si_core_test-objs := securemsm_tests/si_core_tests/si_core_test.o
+-- 
+2.43.0
+

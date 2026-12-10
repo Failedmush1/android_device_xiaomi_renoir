@@ -1,0 +1,54 @@
+From 79773d564d6ffe4b748960c661ae75b99867a9a9 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 05:50:08 +0000
+Subject: [PATCH 08/50] renoir.config: Disable coresight, edac, and qcom_lpm to
+ prevent boot hardware reset
+
+* Disable CORESIGHT, EDAC, and CPU_IDLE_GOV_QCOM_LPM
+* Enable CPU_IDLE_GOV_TEO as documented in Suvkernel bringup fixes
+---
+ arch/arm64/configs/vendor/renoir.config | 21 ++++-----------------
+ 1 file changed, 4 insertions(+), 17 deletions(-)
+
+diff --git a/arch/arm64/configs/vendor/renoir.config b/arch/arm64/configs/vendor/renoir.config
+index 5bbed662b522..c7e04976a6d2 100644
+--- a/arch/arm64/configs/vendor/renoir.config
++++ b/arch/arm64/configs/vendor/renoir.config
+@@ -30,20 +30,9 @@ CONFIG_CFG80211_USE_KERNEL_REGDB_KEYS=y
+ CONFIG_CHR_DEV_SG=m
+ CONFIG_COMMON_CLK_QCOM=m
+ CONFIG_COMMON_CLK_SCMI=m
+-CONFIG_CORESIGHT=m
+-CONFIG_CORESIGHT_CSR=m
+-CONFIG_CORESIGHT_CTI=m
+-CONFIG_CORESIGHT_DUMMY=m
+-CONFIG_CORESIGHT_LINKS_AND_SINKS=m
+-CONFIG_CORESIGHT_LINK_AND_SINK_TMC=m
+-CONFIG_CORESIGHT_QMI=m
+-CONFIG_CORESIGHT_REMOTE_ETM=m
+-CONFIG_CORESIGHT_STM=m
+-CONFIG_CORESIGHT_TGU=m
+-CONFIG_CORESIGHT_TPDA=m
+-CONFIG_CORESIGHT_TPDM=m
+-CONFIG_CORESIGHT_TRACE_NOC=m
+-CONFIG_CPU_IDLE_GOV_QCOM_LPM=m
++# CONFIG_CORESIGHT is not set
++# CONFIG_CPU_IDLE_GOV_QCOM_LPM is not set
++CONFIG_CPU_IDLE_GOV_TEO=y
+ CONFIG_DEVFREQ_GOV_QCOM_ADRENO_TZ=m
+ CONFIG_DEVFREQ_GOV_QCOM_GPUBW_MON=m
+ CONFIG_DRM_AUX_BRIDGE=m
+@@ -51,9 +40,7 @@ CONFIG_DRM_DISPLAY_DP_HELPER=y
+ CONFIG_DRM_DISPLAY_HELPER=m
+ CONFIG_DRM_LONTIUM_LT9611UXC=m
+ CONFIG_DRM_MSM_HELPER=m
+-CONFIG_EDAC_KRYO_ARM64=m
+-CONFIG_EDAC_KRYO_ARM64_PANIC_ON_UE=y
+-CONFIG_EDAC_QCOM=m
++# CONFIG_EDAC is not set
+ CONFIG_EXTCON_USB_GPIO=m
+ # CONFIG_FTRACE_STARTUP_TEST is not set
+ CONFIG_GH_ARM64_DRV=m
+-- 
+2.43.0
+

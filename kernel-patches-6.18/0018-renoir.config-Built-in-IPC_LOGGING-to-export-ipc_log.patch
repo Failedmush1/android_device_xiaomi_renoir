@@ -1,0 +1,26 @@
+From 3b42d9638510b4101ea8ba9dcded2ce0e87b3546 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 13:28:29 +0000
+Subject: [PATCH 18/50] renoir.config: Built-in IPC_LOGGING to export
+ ipc_log_string for crm-v2
+
+---
+ arch/arm64/configs/vendor/renoir.config | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm64/configs/vendor/renoir.config b/arch/arm64/configs/vendor/renoir.config
+index fa5430c52302..3893860c452f 100644
+--- a/arch/arm64/configs/vendor/renoir.config
++++ b/arch/arm64/configs/vendor/renoir.config
+@@ -82,7 +82,7 @@ CONFIG_INTERCONNECT_QCOM_RPMH=m
+ CONFIG_INTERCONNECT_QCOM_RPMH_POSSIBLE=m
+ CONFIG_INTERCONNECT_QCOM_YUPIK=m
+ CONFIG_IOMMU_IO_PGTABLE_FAST=y
+-CONFIG_IPC_LOGGING=m
++CONFIG_IPC_LOGGING=y
+ # CONFIG_IPC_LOGGING_CDEV is not set
+ CONFIG_IPC_LOG_MINIDUMP_BUFFERS=16
+ CONFIG_LEDS_QCOM_FLASH=m
+-- 
+2.43.0
+

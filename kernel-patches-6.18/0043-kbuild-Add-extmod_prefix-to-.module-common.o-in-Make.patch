@@ -1,0 +1,26 @@
+From b327e62c5eb1336d30bc3508ba0f71eb46ad9201 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Tue, 8 Dec 2026 10:45:55 +0000
+Subject: [PATCH 43/50] kbuild: Add extmod_prefix to .module-common.o in
+ Makefile.modfinal
+
+---
+ scripts/Makefile.modfinal | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/Makefile.modfinal b/scripts/Makefile.modfinal
+index cc5b9dcd540a..ebe95e4641d8 100644
+--- a/scripts/Makefile.modfinal
++++ b/scripts/Makefile.modfinal
+@@ -25,7 +25,7 @@ ccflags-remove-y := $(CC_FLAGS_CFI)
+ %.mod.o: %.mod.c FORCE
+ 	$(call if_changed_rule,cc_o_c)
+ 
+-.module-common.o: $(srctree)/scripts/module-common.c FORCE
++$(extmod_prefix).module-common.o .module-common.o: $(srctree)/scripts/module-common.c FORCE
+ 	$(call if_changed_rule,cc_o_c)
+ 
+ ifdef CONFIG_CRYPTO_FIPS140_MOD
+-- 
+2.43.0
+

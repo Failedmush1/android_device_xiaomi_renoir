@@ -1,0 +1,63 @@
+From f7c53c64b44a1a84c564470b6312f32f8843ea1e Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 12:11:44 +0000
+Subject: [PATCH 14/50] splashcon: True terminal scrolling; module: On-screen
+ module load logger
+
+---
+ drivers/video/renoir_splashcon.c | 17 ++++++++++++-----
+ kernel/module/main.c             |  3 ++-
+ 2 files changed, 14 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/video/renoir_splashcon.c b/drivers/video/renoir_splashcon.c
+index 27dafa009bf6..affe683a17c5 100644
+--- a/drivers/video/renoir_splashcon.c
++++ b/drivers/video/renoir_splashcon.c
+@@ -70,11 +70,18 @@ static void draw_char(uint col, uint row, u8 ch, u32 fg)
+ static void next_line(void)
+ {
+ 	cx = 0;
+-	cy = (cy + 1) % rows;
+-	/* Wrap instead of scrolling, and clear the line we land on plus a
+-	 * marker line under it so the newest text is easy to find. */
+-	fill(0, cy * 16 * scale, width, 16 * scale, 0);
+-	fill(0, ((cy + 1) % rows) * 16 * scale, width, 16 * scale, 0x202060);
++	if (cy + 1 < rows) {
++		cy++;
++		fill(0, cy * 16 * scale, width, 16 * scale, 0);
++	} else {
++		/* True terminal scrolling: scroll screen up by 1 line */
++		size_t line_bytes = (size_t)stride * 16 * scale;
++		size_t total_bytes = (size_t)stride * height;
++		memmove(fb, fb + line_bytes, total_bytes - line_bytes);
++		fill(0, (rows - 1) * 16 * scale, width, 16 * scale, 0);
++		if (cached)
++			dcache_clean_poc((unsigned long)fb, (unsigned long)(fb + total_bytes));
++	}
+ }
+ 
+ static void splash_write(struct console *con, const char *s, unsigned int n)
+diff --git a/kernel/module/main.c b/kernel/module/main.c
+index e9e5a07ca550..59dca26eb4d5 100644
+--- a/kernel/module/main.c
++++ b/kernel/module/main.c
+@@ -3564,7 +3564,7 @@ static int load_module(struct load_info *info, const char __user *uargs,
+ 
+ 	/* Done! */
+ 	trace_module_load(mod);
+-
++	pr_info("[MODLOAD OK] %s\n", mod->name);
+ 	return do_init_module(mod);
+ 
+  livepatch_cleanup:
+@@ -3619,6 +3619,7 @@ static int load_module(struct load_info *info, const char __user *uargs,
+ 		mod_stat_bump_becoming(info, flags);
+ 	}
+ 	free_copy(info, flags);
++	pr_err("[MODLOAD FAIL] %s: err=%d\n", info->name ? info->name : "?", err);
+ 	return err;
+ }
+ 
+-- 
+2.43.0
+

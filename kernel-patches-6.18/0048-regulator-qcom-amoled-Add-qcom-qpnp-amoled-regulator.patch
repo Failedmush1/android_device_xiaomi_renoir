@@ -1,0 +1,25 @@
+From 40d0158ce76e98686a7d2bf9d19afbf670efefe8 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Tue, 8 Dec 2026 14:02:26 +0000
+Subject: [PATCH 48/50] regulator: qcom-amoled: Add qcom,qpnp-amoled-regulator
+ compatible match string
+
+---
+ drivers/regulator/qcom-amoled-regulator.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/regulator/qcom-amoled-regulator.c b/drivers/regulator/qcom-amoled-regulator.c
+index 0e80c12515be..bfbd1a8c921b 100644
+--- a/drivers/regulator/qcom-amoled-regulator.c
++++ b/drivers/regulator/qcom-amoled-regulator.c
+@@ -952,6 +952,7 @@ static int amoled_regulator_probe(struct platform_device *pdev)
+ 
+ static const struct of_device_id amoled_match_table[] = {
+ 	{ .compatible = "qcom,amoled-regulator", },
++	{ .compatible = "qcom,qpnp-amoled-regulator", },
+ 	{}
+ };
+ MODULE_DEVICE_TABLE(of, amoled_match_table);
+-- 
+2.43.0
+

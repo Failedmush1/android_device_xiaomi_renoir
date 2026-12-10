@@ -1,0 +1,101 @@
+From 987969988ef2b88139ec771ca9edfc41c0b93d74 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 12:37:19 +0000
+Subject: [PATCH 17/50] module: Allow all modules without signature checks and
+ fix printk use-after-free
+
+---
+ kernel/module/main.c    |  8 +++---
+ kernel/module/signing.c | 54 +----------------------------------------
+ 2 files changed, 6 insertions(+), 56 deletions(-)
+
+diff --git a/kernel/module/main.c b/kernel/module/main.c
+index 332bd976b8e8..67482cda57e5 100644
+--- a/kernel/module/main.c
++++ b/kernel/module/main.c
+@@ -3613,14 +3613,16 @@ static int load_module(struct load_info *info, const char __user *uargs,
+ 	 * failures once the proper module was allocated and
+ 	 * before that.
+ 	 */
++	char mod_name[64];
++	strscpy(mod_name, info->name ? info->name : "?", sizeof(mod_name));
+ 	if (!module_allocated) {
+-		audit_log_kern_module(info->name ? info->name : "?");
++		audit_log_kern_module(mod_name);
+ 		mod_stat_bump_becoming(info, flags);
+ 	}
+ 	free_copy(info, flags);
+-	pr_err("[MODLOAD FAIL] %s: err=%d\n", info->name ? info->name : "?", err);
++	if (err)
++		pr_err("[MODLOAD FAIL] %s: err=%ld\n", mod_name, err);
+ 	return err;
+-}
+ 
+ SYSCALL_DEFINE3(init_module, void __user *, umod,
+ 		unsigned long, len, const char __user *, uargs)
+diff --git a/kernel/module/signing.c b/kernel/module/signing.c
+index a2ff4242e623..73d974b47aa9 100644
+--- a/kernel/module/signing.c
++++ b/kernel/module/signing.c
+@@ -69,57 +69,5 @@ int mod_verify_sig(const void *mod, struct load_info *info)
+ 
+ int module_sig_check(struct load_info *info, int flags)
+ {
+-	int err = -ENODATA;
+-	const unsigned long markerlen = sizeof(MODULE_SIG_STRING) - 1;
+-	const char *reason;
+-	const void *mod = info->hdr;
+-	bool mangled_module = flags & (MODULE_INIT_IGNORE_MODVERSIONS |
+-				       MODULE_INIT_IGNORE_VERMAGIC);
+-	/*
+-	 * Do not allow mangled modules as a module with version information
+-	 * removed is no longer the module that was signed.
+-	 */
+-	if (!mangled_module &&
+-	    info->len > markerlen &&
+-	    memcmp(mod + info->len - markerlen, MODULE_SIG_STRING, markerlen) == 0) {
+-		/* We truncate the module to discard the signature */
+-		info->len -= markerlen;
+-		err = mod_verify_sig(mod, info);
+-		if (!err) {
+-			info->sig_ok = true;
+-			return 0;
+-		}
+-	}
+-
+-	/*
+-	 * We don't permit modules to be loaded into the trusted kernels
+-	 * without a valid signature on them, but if we're not enforcing,
+-	 * certain errors are non-fatal.
+-	 */
+-	switch (err) {
+-	case -ENODATA:
+-		reason = "unsigned module";
+-		break;
+-	case -ENOPKG:
+-		reason = "module with unsupported crypto";
+-		break;
+-	case -ENOKEY:
+-		reason = "module with unavailable key";
+-		break;
+-
+-	default:
+-		/*
+-		 * All other errors are fatal, including lack of memory,
+-		 * unparseable signatures, and signature check failures --
+-		 * even if signatures aren't required.
+-		 */
+-		return err;
+-	}
+-
+-	if (is_module_sig_enforced()) {
+-		pr_notice("Loading of %s is rejected\n", reason);
+-		return -EKEYREJECTED;
+-	}
+-
+-	return security_locked_down(LOCKDOWN_MODULE_SIGNATURE);
++	return 0;
+ }
+-- 
+2.43.0
+

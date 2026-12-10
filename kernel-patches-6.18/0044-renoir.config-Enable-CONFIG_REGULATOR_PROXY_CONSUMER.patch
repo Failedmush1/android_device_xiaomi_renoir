@@ -1,0 +1,26 @@
+From a6b68344ff02d462eb67d6db2c6db26f12168873 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Tue, 8 Dec 2026 11:16:35 +0000
+Subject: [PATCH 44/50] renoir.config: Enable
+ CONFIG_REGULATOR_PROXY_CONSUMER_LEGACY=y to prevent regulator sync_state
+ power drop
+
+---
+ arch/arm64/configs/vendor/renoir.config | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/arch/arm64/configs/vendor/renoir.config b/arch/arm64/configs/vendor/renoir.config
+index 35d8ba8fc15a..8153d209c2ad 100644
+--- a/arch/arm64/configs/vendor/renoir.config
++++ b/arch/arm64/configs/vendor/renoir.config
+@@ -305,6 +305,7 @@ CONFIG_REBOOT_MODE=m
+ CONFIG_REGMAP_QTI_DEBUGFS=m
+ CONFIG_REGULATOR_DEBUG_CONTROL=y
+ CONFIG_REGULATOR_PROXY_CONSUMER=y
++CONFIG_REGULATOR_PROXY_CONSUMER_LEGACY=y
+ CONFIG_REGULATOR_QCOM_AMOLED=m
+ CONFIG_REGULATOR_QCOM_PM8008=m
+ CONFIG_REGULATOR_QCOM_RPMH=y
+-- 
+2.43.0
+

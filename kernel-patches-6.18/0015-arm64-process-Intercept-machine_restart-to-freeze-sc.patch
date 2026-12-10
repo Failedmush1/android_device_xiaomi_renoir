@@ -1,0 +1,30 @@
+From c2279c070ce6ec6223cbca3055edc0036619d812 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 12:18:38 +0000
+Subject: [PATCH 15/50] arm64: process: Intercept machine_restart to freeze
+ screen and print stack trace
+
+---
+ arch/arm64/kernel/process.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/arch/arm64/kernel/process.c b/arch/arm64/kernel/process.c
+index 5a5b458625e7..46f791425371 100644
+--- a/arch/arm64/kernel/process.c
++++ b/arch/arm64/kernel/process.c
+@@ -134,6 +134,12 @@ void machine_restart(char *cmd)
+ 	local_irq_disable();
+ 	smp_send_stop();
+ 
++	pr_emerg("\n=========================================\n");
++	pr_emerg(">>> MACHINE RESTART CALLED (cmd='%s') <<<\n", cmd ? cmd : "none");
++	pr_emerg("=========================================\n");
++	dump_stack();
++	mdelay(20000);
++
+ 	/*
+ 	 * UpdateCapsule() depends on the system being reset via
+ 	 * ResetSystem().
+-- 
+2.43.0
+

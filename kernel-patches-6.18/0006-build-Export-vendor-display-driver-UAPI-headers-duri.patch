@@ -1,0 +1,28 @@
+From ca0b39811dd2511e50f290cbf3695f1167a04600 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 02:54:53 +0000
+Subject: [PATCH 06/50] build: Export vendor display driver UAPI headers during
+ headers_install
+
+* Hook vendor/modules/display-drivers/include/uapi into the top-level
+  headers target so msm_drm_pp.h, sde_drm.h, and mmm_color_fmt.h
+  are exported for CAF display HAL userspace compilation.
+---
+ Makefile | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Makefile b/Makefile
+index 6b127772ac42..b206b33e5a02 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1446,6 +1446,7 @@ ifdef HEADER_ARCH
+ else
+ 	$(Q)$(MAKE) $(hdr-inst)=include/uapi
+ 	$(Q)$(MAKE) $(hdr-inst)=arch/$(SRCARCH)/include/uapi
++	$(Q)$(MAKE) $(hdr-inst)=vendor/modules/display-drivers/include/uapi
+ endif
+ 
+ ifdef CONFIG_HEADERS_INSTALL
+-- 
+2.43.0
+

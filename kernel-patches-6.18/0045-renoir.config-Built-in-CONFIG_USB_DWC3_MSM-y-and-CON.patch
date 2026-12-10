@@ -1,0 +1,35 @@
+From 67200701e24bbde5fa9e10b0b9a35df58c44b210 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Tue, 8 Dec 2026 12:01:43 +0000
+Subject: [PATCH 45/50] renoir.config: Built-in CONFIG_USB_DWC3_MSM=y and
+ CONFIG_USB_MSM_SSPHY_QMP=y for early UDC registration
+
+---
+ arch/arm64/configs/vendor/renoir.config | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/configs/vendor/renoir.config b/arch/arm64/configs/vendor/renoir.config
+index 8153d209c2ad..14cb7c603bc7 100644
+--- a/arch/arm64/configs/vendor/renoir.config
++++ b/arch/arm64/configs/vendor/renoir.config
+@@ -367,7 +367,7 @@ CONFIG_USB_CONFIGFS_F_CDEV=m
+ CONFIG_USB_CONFIGFS_F_GSI=m
+ CONFIG_USB_CONFIGFS_F_QDSS=m
+ CONFIG_USB_DUMMY_HCD=m
+-CONFIG_USB_DWC3_MSM=m
++CONFIG_USB_DWC3_MSM=y
+ CONFIG_USB_EHSET_TEST_FIXTURE=m
+ CONFIG_USB_F_CCID=m
+ CONFIG_USB_F_CDEV=m
+@@ -376,7 +376,7 @@ CONFIG_USB_F_GSI=m
+ CONFIG_USB_F_QDSS=m
+ CONFIG_USB_G_WEBCAM=m
+ CONFIG_USB_LAN78XX=m
+-CONFIG_USB_MSM_SSPHY_QMP=m
++CONFIG_USB_MSM_SSPHY_QMP=y
+ CONFIG_USB_QCOM_EMU_PHY=m
+ CONFIG_USB_REDRIVER=m
+ CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2=y
+-- 
+2.43.0
+

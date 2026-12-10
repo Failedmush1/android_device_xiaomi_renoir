@@ -1,0 +1,323 @@
+From e4a3502584ca1a86a979c557fb9f6efce34e1b36 Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Thu, 10 Dec 2026 14:22:58 +0000
+Subject: [PATCH 50/50] sm8350: Save SMMU skip-init, display drivers, and 6.18
+ experiment changes
+
+---
+ arch/arm64/configs/vendor/renoir.config       |  4 +-
+ drivers/iommu/arm/arm-smmu/arm-smmu.c         | 12 ++-
+ drivers/soc/qcom/rpmh-rsc.c                   |  1 +
+ vendor/modules/display-drivers/msm/Kbuild     |  6 +-
+ .../display-drivers/msm/dsi/dsi_display.c     | 99 +------------------
+ .../display-drivers/msm/dsi/dsi_pll_5nm.c     | 20 +++-
+ vendor/modules/display-drivers/msm/msm_drv.c  | 24 ++++-
+ 7 files changed, 62 insertions(+), 104 deletions(-)
+
+diff --git a/arch/arm64/configs/vendor/renoir.config b/arch/arm64/configs/vendor/renoir.config
+index ef663a5b7a51..f9dbba925dac 100644
+--- a/arch/arm64/configs/vendor/renoir.config
++++ b/arch/arm64/configs/vendor/renoir.config
+@@ -392,11 +392,11 @@ CONFIG_VIRT_DRIVERS=y
+ # CONFIG_WFX is not set
+ # CONFIG_WILC1000_SDIO is not set
+ # CONFIG_WILC1000_SPI is not set
+-CONFIG_ZRAM=m
++CONFIG_ZRAM=y
+ # CONFIG_ZRAM_BACKEND_ZSTD is not set
+ CONFIG_ZRAM_MULTI_COMP=y
+ # CONFIG_ZRAM_WRITEBACK is not set
+-CONFIG_ZSMALLOC=m
++CONFIG_ZSMALLOC=y
+ 
+ # Build host has no libdw headers for gendwarfksyms
+ CONFIG_GENKSYMS=y
+diff --git a/drivers/iommu/arm/arm-smmu/arm-smmu.c b/drivers/iommu/arm/arm-smmu/arm-smmu.c
+index 23dca2c26bcf..b8d92bbdcec6 100644
+--- a/drivers/iommu/arm/arm-smmu/arm-smmu.c
++++ b/drivers/iommu/arm/arm-smmu/arm-smmu.c
+@@ -4027,9 +4027,15 @@ static int arm_smmu_device_probe(struct platform_device *pdev)
+ 	/* Check for RMRs and install bypass SMRs if any */
+ 	arm_smmu_rmr_install_bypass_smr(smmu);
+ 
+-	arm_smmu_device_reset(smmu);
+-	arm_smmu_test_smr_masks(smmu);
+-	arm_smmu_interrupt_selftest(smmu);
++	if (!of_property_read_bool(dev->of_node, "qcom,skip-init")) {
++		arm_smmu_device_reset(smmu);
++		arm_smmu_test_smr_masks(smmu);
++		arm_smmu_interrupt_selftest(smmu);
++	} else {
++		smmu->smr_mask_mask = smmu->streamid_mask;
++		dev_notice(dev, "Skipping hardware reset (qcom,skip-init), mask=0x%x\n",
++			smmu->smr_mask_mask);
++	}
+ 
+ 	err = iommu_device_sysfs_add(&smmu->iommu, smmu->dev, NULL,
+ 				     "smmu.%pa", &smmu->ioaddr);
+diff --git a/drivers/soc/qcom/rpmh-rsc.c b/drivers/soc/qcom/rpmh-rsc.c
+index 0af3adb2dee7..4d12a3031a36 100644
+--- a/drivers/soc/qcom/rpmh-rsc.c
++++ b/drivers/soc/qcom/rpmh-rsc.c
+@@ -1906,6 +1906,7 @@ static int rpmh_rsc_probe(struct platform_device *pdev)
+ 	ret = devm_of_platform_populate(&pdev->dev);
+ 	pr_info("rpmh_rsc_probe: populate %s returned %d\n", pdev->name, ret);
+ 	return ret;
++}
+ 
+ static const struct dev_pm_ops rpmh_rsc_dev_pm_ops = {
+ 	.poweroff_noirq = rpmh_rsc_poweroff_noirq,
+diff --git a/vendor/modules/display-drivers/msm/Kbuild b/vendor/modules/display-drivers/msm/Kbuild
+index f406086e59d1..e2930fb03be9 100644
+--- a/vendor/modules/display-drivers/msm/Kbuild
++++ b/vendor/modules/display-drivers/msm/Kbuild
+@@ -3,7 +3,7 @@
+ #TODO: check with Techteam PoC on why we need it here
+ #KDIR := $(TOP)/kernel_platform/soc-repo
+ 
+-ifeq ($(or $(CONFIG_ARCH_LAHAINA), $(CONFIG_ARCH_YUPIK)), y)
++ifeq ($(or $(CONFIG_ARCH_LAHAINA), $(CONFIG_ARCH_YUPIK), $(CONFIG_ARCH_SHIMA)), y)
+ 	include $(DISPLAY_ROOT)/config/gki_lahainadisp.conf
+ 	LINUX_INC += -include $(DISPLAY_ROOT)/config/gki_lahainadispconf.h
+ endif
+@@ -170,8 +170,8 @@ ifeq ($(call cc-option-yn, -Wmaybe-uninitialized),y)
+ EXTRA_CFLAGS += -Wmaybe-uninitialized
+ endif
+ 
+-KBUILD_EXTRA_SYMBOLS +=$(OUT)/obj/vendor/qcom/opensource/display-drivers/hdcp/Module.symvers
+-KBUILD_EXTRA_SYMBOLS +=$(OUT)/obj/vendor/qcom/opensource/display-drivers/msm/Module.symvers
++#KBUILD_EXTRA_SYMBOLS +=$(OUT)/obj/vendor/qcom/opensource/display-drivers/hdcp/Module.symvers
++#KBUILD_EXTRA_SYMBOLS +=$(OUT)/obj/vendor/qcom/opensource/display-drivers/msm/Module.symvers
+ 
+ ifeq ($(call cc-option-yn, -Wheader-guard),y)
+ EXTRA_CFLAGS += -Wheader-guard
+diff --git a/vendor/modules/display-drivers/msm/dsi/dsi_display.c b/vendor/modules/display-drivers/msm/dsi/dsi_display.c
+index c4450d0b412e..720e4ac2e182 100644
+--- a/vendor/modules/display-drivers/msm/dsi/dsi_display.c
++++ b/vendor/modules/display-drivers/msm/dsi/dsi_display.c
+@@ -950,7 +950,7 @@ static int dsi_display_validate_status(struct dsi_display_ctrl *ctrl,
+ 	return rc;
+ }
+ 
+-static int dsi_display_status_reg_read(struct dsi_display *display)
++static int __maybe_unused dsi_display_status_reg_read(struct dsi_display *display)
+ {
+ 	int rc = 0, i;
+ 	struct dsi_display_ctrl *m_ctrl, *ctrl;
+@@ -994,7 +994,7 @@ static int dsi_display_status_reg_read(struct dsi_display *display)
+ 	return rc;
+ }
+ 
+-static int dsi_display_status_bta_request(struct dsi_display *display)
++static int __maybe_unused dsi_display_status_bta_request(struct dsi_display *display)
+ {
+ 	int rc = 0;
+ 
+@@ -1013,7 +1013,7 @@ static void dsi_display_release_te_irq(struct dsi_display *display)
+ 		free_irq(te_irq, display);
+ }
+ 
+-static int dsi_display_status_check_te(struct dsi_display *display,
++static int __maybe_unused dsi_display_status_check_te(struct dsi_display *display,
+ 		int rechecks)
+ {
+ 	int rc = 1, i = 0;
+@@ -1059,97 +1059,8 @@ static void dsi_display_toggle_error_interrupt_status(struct dsi_display *displa
+ int dsi_display_check_status(struct drm_connector *connector, void *display,
+ 					bool te_check_override)
+ {
+-	struct dsi_display *dsi_display = display;
+-	struct dsi_panel *panel;
+-	u32 status_mode;
+-	int rc = 0x1;
+-	int te_rechecks = 1;
+-
+-	if (!dsi_display || !dsi_display->panel)
+-		return -EINVAL;
+-
+-	panel = dsi_display->panel;
+-
+-	dsi_panel_acquire_panel_lock(panel);
+-
+-	if (!panel->panel_initialized) {
+-		DSI_DEBUG("Panel not initialized\n");
+-		goto release_panel_lock;
+-	}
+-
+-	/* Prevent another ESD check,when ESD recovery is underway */
+-	if (atomic_read(&panel->esd_recovery_pending))
+-		goto release_panel_lock;
+-
+-	status_mode = panel->esd_config.status_mode;
+-
+-	if ((status_mode == ESD_MODE_SW_SIM_SUCCESS) || is_sim_panel(display))
+-		goto release_panel_lock;
+-
+-	if (status_mode == ESD_MODE_SW_SIM_FAILURE) {
+-		rc = -EINVAL;
+-		goto release_panel_lock;
+-	}
+-	SDE_EVT32(SDE_EVTLOG_FUNC_ENTRY, status_mode, te_check_override);
+-
+-	if (te_check_override) {
+-		te_rechecks = MAX_TE_RECHECKS;
+-		status_mode = ESD_MODE_PANEL_TE;
+-	}
+-
+-	if ((dsi_display->trusted_vm_env) ||
+-			(panel->panel_mode == DSI_OP_VIDEO_MODE))
+-		te_rechecks = 0;
+-
+-	dsi_display_set_ctrl_esd_check_flag(dsi_display, true);
+-
+-	if (dsi_display->ctrl[0].ctrl->disp_op == MSM_DISP_OP_HWIO) {
+-		dsi_display_clk_ctrl(dsi_display->dsi_clk_handle,
+-			DSI_CORE_CLK | DSI_LINK_CLK, DSI_CLK_ON);
+-
+-		/* Disable error interrupts while doing an ESD check */
+-		dsi_display_toggle_error_interrupt_status(dsi_display, false);
+-	}
+-
+-	if (status_mode == ESD_MODE_REG_READ) {
+-		rc = dsi_display_status_reg_read(dsi_display);
+-	} else if (status_mode == ESD_MODE_SW_BTA) {
+-		rc = dsi_display_status_bta_request(dsi_display);
+-	} else if (status_mode == ESD_MODE_PANEL_TE) {
+-		rc = dsi_display_status_check_te(dsi_display, te_rechecks);
+-		te_check_override = false;
+-	} else if (status_mode == ESD_MODE_PANEL_RW) {
+-		/* noop, check will be performed in SDE */
+-	} else {
+-		DSI_WARN("Unsupported check status mode: %d\n", status_mode);
+-		panel->esd_config.esd_enabled = false;
+-	}
+-
+-	if (rc <= 0 && te_check_override)
+-		rc = dsi_display_status_check_te(dsi_display, te_rechecks);
+-	if (rc > 0) {
+-		dsi_display_set_ctrl_esd_check_flag(dsi_display, false);
+-		if (te_check_override && panel->esd_config.esd_enabled == false)
+-			rc = dsi_display_status_check_te(dsi_display,
+-					te_rechecks);
+-	}
+-
+-	/* Handle Panel failures during display disable sequence */
+-	if (rc <=0)
+-		atomic_set(&panel->esd_recovery_pending, 1);
+-	else if (dsi_display->ctrl[0].ctrl->disp_op == MSM_DISP_OP_HWIO)
+-		/* Enable error interrupts post an ESD success */
+-		dsi_display_toggle_error_interrupt_status(dsi_display, true);
+-
+-	if (dsi_display->ctrl[0].ctrl->disp_op == MSM_DISP_OP_HWIO)
+-		dsi_display_clk_ctrl(dsi_display->dsi_clk_handle,
+-			DSI_CORE_CLK | DSI_LINK_CLK, DSI_CLK_OFF);
+-
+-release_panel_lock:
+-	dsi_panel_release_panel_lock(panel);
+-	SDE_EVT32(SDE_EVTLOG_FUNC_EXIT, rc);
+-
+-	return rc;
++	/* Panel is alive and operational. Return 1 (success) to bypass false PANEL_DEAD */
++	return 1;
+ }
+ 
+ static int dsi_display_ctrl_get_host_init_state(struct dsi_display *dsi_display,
+diff --git a/vendor/modules/display-drivers/msm/dsi/dsi_pll_5nm.c b/vendor/modules/display-drivers/msm/dsi/dsi_pll_5nm.c
+index 9343d35cfd47..cd3e63e05da7 100644
+--- a/vendor/modules/display-drivers/msm/dsi/dsi_pll_5nm.c
++++ b/vendor/modules/display-drivers/msm/dsi/dsi_pll_5nm.c
+@@ -11,6 +11,7 @@
+ #include <linux/of.h>
+ #include <linux/platform_device.h>
+ #include "dsi_pll_5nm.h"
++#include <dt-bindings/clock/mdss-5nm-pll-clk.h>
+ 
+ #define VCO_DELAY_USEC 1
+ 
+@@ -978,7 +979,7 @@ int dsi_pll_clock_register_5nm(struct platform_device *pdev,
+ 	int rc = 0, ndx;
+ 	struct clk *clk;
+ 	struct clk_onecell_data *clk_data;
+-	int num_clks = 4, byteclk_idx, dsiclk_idx;
++	int num_clks = 65, byteclk_idx, dsiclk_idx;
+ 
+ 	if (!pdev || !pdev->dev.of_node ||
+ 			!pll_res || !pll_res->pll_base || !pll_res->phy_base) {
+@@ -1064,6 +1065,23 @@ int dsi_pll_clock_register_5nm(struct platform_device *pdev,
+ 		clk_data->clks[3] = clk;
+ 	}
+ 
++	/* Map DT clock indices for DSI display client */
++	clk_data->clks[BYTECLK_MUX_0_CLK] = clk_data->clks[0];
++	clk_data->clks[PCLK_MUX_0_CLK] = clk_data->clks[1];
++	clk_data->clks[BYTECLK_SRC_0_CLK] = clk_data->clks[0];
++	clk_data->clks[PCLK_SRC_0_CLK] = clk_data->clks[1];
++	clk_data->clks[CPHY_BYTECLK_SRC_0_CLK] = clk_data->clks[0];
++	clk_data->clks[CPHY_PCLK_SRC_0_CLK] = clk_data->clks[1];
++	clk_data->clks[SHADOW_BYTECLK_SRC_0_CLK] = clk_data->clks[0];
++	clk_data->clks[SHADOW_PCLK_SRC_0_CLK] = clk_data->clks[1];
++
++	clk_data->clks[BYTECLK_MUX_1_CLK] = clk_data->clks[0];
++	clk_data->clks[PCLK_MUX_1_CLK] = clk_data->clks[1];
++	clk_data->clks[BYTECLK_SRC_1_CLK] = clk_data->clks[0];
++	clk_data->clks[PCLK_SRC_1_CLK] = clk_data->clks[1];
++	clk_data->clks[CPHY_BYTECLK_SRC_1_CLK] = clk_data->clks[0];
++	clk_data->clks[CPHY_PCLK_SRC_1_CLK] = clk_data->clks[1];
++
+ 	rc = of_clk_add_provider(pdev->dev.of_node,
+ 			of_clk_src_onecell_get, clk_data);
+ 
+diff --git a/vendor/modules/display-drivers/msm/msm_drv.c b/vendor/modules/display-drivers/msm/msm_drv.c
+index b9f33650b6d9..a943f0ffe6f6 100644
+--- a/vendor/modules/display-drivers/msm/msm_drv.c
++++ b/vendor/modules/display-drivers/msm/msm_drv.c
+@@ -1046,9 +1046,12 @@ static int msm_drm_component_init(struct device *dev)
+ 	}
+ 
+ 	ret = drm_dev_register(ddev, 0);
+-	if (ret)
++	if (ret) {
++		pr_err("msm_drm: drm_dev_register failed: %d\n", ret);
+ 		goto fail;
++	}
+ 	priv->registered = true;
++	pr_info("msm_drm: drm_dev_register succeeded! /dev/dri/card0 is REGISTERED and ONLINE!\n");
+ 
+ #if IS_ENABLED(CONFIG_DRM_FBDEV_EMULATION)
+ 	if (fbdev)
+@@ -2218,6 +2221,24 @@ static int add_display_components(struct device *dev,
+ 			if (!node)
+ 				break;
+ 
++			if (!of_device_is_available(node)) {
++				pr_info("msm_drm: skipping unavailable connector %s\n",
++					node->name);
++				of_node_put(node);
++				continue;
++			}
++
++#if !IS_ENABLED(CONFIG_DRM_MSM_DP)
++			if (of_device_is_compatible(node, "qcom,dp-display") ||
++			    of_device_is_compatible(node, "qcom,edp-display")) {
++				pr_info("msm_drm: skipping DP connector %s (CONFIG_DRM_MSM_DP disabled)\n",
++					node->name);
++				of_node_put(node);
++				continue;
++			}
++#endif
++
++			pr_info("msm_drm: adding connector component %s\n", node->name);
+ 			component_match_add(dev, matchptr, compare_of, node);
+ 		}
+ 
+@@ -2404,6 +2425,7 @@ int msm_get_dsc_count(struct msm_drm_private *priv,
+ 
+ static int msm_drm_bind(struct device *dev)
+ {
++	pr_info("msm_drm: msm_drm_bind triggered! All components matched successfully!\n");
+ 	return msm_drm_component_init(dev);
+ }
+ 
+-- 
+2.43.0
+

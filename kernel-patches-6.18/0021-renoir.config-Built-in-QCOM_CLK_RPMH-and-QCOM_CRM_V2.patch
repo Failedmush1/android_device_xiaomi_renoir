@@ -1,0 +1,31 @@
+From a4cd2c0feced208c3a4d210fc0d46f4c23e18ead Mon Sep 17 00:00:00 2001
+From: Failedmush <anytimewicked@gmail.com>
+Date: Mon, 7 Dec 2026 13:46:22 +0000
+Subject: [PATCH 21/50] renoir.config: Built-in QCOM_CLK_RPMH and QCOM_CRM_V2
+ to resolve rpmh symbols
+
+---
+ arch/arm64/configs/vendor/renoir.config | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/configs/vendor/renoir.config b/arch/arm64/configs/vendor/renoir.config
+index b42e022248d7..9b4d2a9a1345 100644
+--- a/arch/arm64/configs/vendor/renoir.config
++++ b/arch/arm64/configs/vendor/renoir.config
+@@ -148,11 +148,11 @@ CONFIG_QCOM_AOSS_QMP=m
+ CONFIG_QCOM_BAM_DMA=m
+ CONFIG_QCOM_BWMON=m
+ CONFIG_QCOM_CDSP_RM=m
+-CONFIG_QCOM_CLK_RPMH=m
++CONFIG_QCOM_CLK_RPMH=y
+ CONFIG_QCOM_COMMAND_DB=y
+ CONFIG_QCOM_CPUCP=m
+ CONFIG_QCOM_CPU_VENDOR_HOOKS=m
+-CONFIG_QCOM_CRM_V2=m
++CONFIG_QCOM_CRM_V2=y
+ CONFIG_QCOM_DCC_V2=m
+ CONFIG_QCOM_DCVS=m
+ CONFIG_QCOM_DCVS_FP=m
+-- 
+2.43.0
+
