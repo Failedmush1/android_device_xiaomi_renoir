@@ -49,7 +49,6 @@ $(call soong_config_set,qti_vibrator,effect_lib,libqtivibratoreffect.xiaomi)
 $(call soong_config_set_bool,qti_vibrator,use_effect_stream,true)
 
 
-# 6.12 Kernel Modules
-PRODUCT_COPY_FILES += $(foreach f,$(wildcard $(LOCAL_PATH)/renoir-kernel-6.12/modules/*.ko),$(f):$(TARGET_COPY_OUT_VENDOR)/lib/modules/$(notdir $(f)))
+# 6.12 Kernel Modules handled via BOARD_VENDOR_KERNEL_MODULES
 # Call the proprietary setup
 $(call inherit-product, vendor/xiaomi/renoir/renoir-vendor.mk)
