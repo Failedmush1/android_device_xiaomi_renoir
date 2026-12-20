@@ -7,7 +7,7 @@ RENOIR_GKI_LISTS := $(DEVICE_PATH)/kernel-gki
 RENOIR_GKI_FIRST := $(strip $(shell cat $(RENOIR_GKI_LISTS)/first-stage))
 RENOIR_GKI_LATE := $(strip $(shell cat $(RENOIR_GKI_LISTS)/late))
 
-TARGET_KERNEL_SOURCE := kernel/xiaomi/sm8550
+TARGET_KERNEL_SOURCE := kernel/xiaomi/sm8350
 TARGET_KERNEL_CONFIG := gki_defconfig
 TARGET_KERNEL_CONFIG_EXT := $(RENOIR_GKI_OUT)/kmi.config
 # Use the ROM toolchain for GKI; the common board pins Clang for the legacy kernel.
