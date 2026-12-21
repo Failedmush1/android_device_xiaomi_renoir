@@ -1,5 +1,5 @@
 diff --git a/services/core/java/com/android/server/StorageManagerService.java b/services/core/java/com/android/server/StorageManagerService.java
-index 831158d32..755247586 100644
+index 1e82166ef..396a1310f 100644
 --- a/services/core/java/com/android/server/StorageManagerService.java
 +++ b/services/core/java/com/android/server/StorageManagerService.java
 @@ -2251,18 +2251,31 @@ class StorageManagerService extends IStorageManager.Stub
@@ -44,13 +44,17 @@ index 831158d32..755247586 100644
              }
          }
  
-@@ -3820,15 +3833,14 @@ class StorageManagerService extends IStorageManager.Stub
-         final int userId = UserHandle.getUserId(callingUid);
+@@ -3820,19 +3833,13 @@ class StorageManagerService extends IStorageManager.Stub
          final String propertyName = "sys.user." + userId + ".ce_available";
  
--        // Ignore requests to create directories while CE storage is locked
          if (!isCeStorageUnlocked(userId)) {
--            throw new IllegalStateException("Failed to prepare " + appPath);
+-            // If the directory already exists, the hardware is clearly unlocked.
+-            // We log a warning but allow the code to continue to the vold call.
+-            if (new File(appPath).exists()) {
+-                Slog.w(TAG, "Storage reported locked, but path exists. Proceeding for: " + appPath);
+-            } else {
+-                throw new IllegalStateException("Failed to prepare " + appPath);
+-            }
 +            Slog.w(TAG, "Storage reported locked, but proceeding with mkdirs for: " + appPath);
          }
  
