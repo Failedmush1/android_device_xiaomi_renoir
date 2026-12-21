@@ -5,6 +5,7 @@
 -->
 <resources>
     <string name="build_maintainer_summary">Failedmush</string>
+    <string name="build_maintainer_unofficial">Failedmush (Unofficial)</string>
     <!-- Add your donate URL here if you want it to be clickable -->
     <string name="build_maintainer_donate_url"></string>
 </resources>
