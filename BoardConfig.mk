@@ -15,7 +15,7 @@ TARGET_BOOTLOADER_BOARD_NAME := renoir
 DEVICE_MANIFEST_FILE += $(DEVICE_PATH)/hidl/manifest.xml
 
 # Kernel
-TARGET_KERNEL_CONFIG += vendor/renoir_QGKI.config
+TARGET_KERNEL_CONFIG := vendor/renoir_defconfig
 
 # Kernel modules
 BOOT_KERNEL_MODULES := \
